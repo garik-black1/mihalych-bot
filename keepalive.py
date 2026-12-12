@@ -29,7 +29,8 @@ HOST = os.environ.get("HOST", "0.0.0.0")
 
 
 async def health(request: web.Request) -> web.Response:
-    return web.Response(text="ok", content_type="text/plain")
+    # Бэкенд в ответе — чтобы после переезда на Postgres это было видно снаружи.
+    return web.Response(text=f"ok {settings.db_backend}", content_type="text/plain")
 
 
 def make_app() -> web.Application:

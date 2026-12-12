@@ -269,17 +269,31 @@ python -m pytest
   бэкап заявок, услуг, галереи и настроек.
 - Фото, загруженные в галерею, хранятся как `file_id` Telegram. При смене
   бота их нужно загрузить заново (оригиналы в `assets/photos` не трогаются).
-- Переход на PostgreSQL:
-
-  ```powershell
-  pip install asyncpg
-  ```
+- Переход на PostgreSQL (нужен для Render: там диск эфемерный):
 
   ```env
-  DATABASE_URL=postgresql+asyncpg://user:password@host:5432/mihalych
+  DATABASE_URL=postgresql://user:password@host:5432/mihalych?sslmode=require
   ```
 
-  Схема создаётся автоматически. Для больших нагрузок добавьте Alembic.
+  Строку можно вставлять в том виде, в каком её выдаёт провайдер
+  (Neon, Supabase, Render Postgres): схема `postgresql://` автоматически
+  превращается в `postgresql+asyncpg://`, а `sslmode=require` — в `ssl=True`
+  для asyncpg (`app/config.py: prepare_database_url`). Схема таблиц создаётся
+  автоматически при старте. Для больших нагрузок добавьте Alembic.
+
+### Бесплатный Postgres за 5 минут (Neon)
+
+1. https://neon.tech → **Sign up** (можно через GitHub) → **Create project**
+   (регион — Europe/Frankfurt).
+2. В панели проекта скопируй **Connection string** вида
+   `postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require`.
+3. На Render: **Environment → Add Environment Variable**:
+   `DATABASE_URL=<эта строка>` → **Save Changes** (сервис передеплоится сам).
+4. Проверка: `https://<сервис>.onrender.com/health` отвечает `ok postgres`
+   (при SQLite — `ok sqlite`).
+
+Данные из SQLite в Postgres автоматически не переносятся — на пустой базе
+бот сам создаст каталог услуг, галерею и настройки по умолчанию.
 
 ---
 
